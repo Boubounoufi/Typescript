@@ -138,7 +138,6 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 1.25rem var(--content-right) 0.5rem var(--content-left);
-  max-width: 1180px;
 }
 
 .wordmark {
@@ -149,7 +148,6 @@ a {
 }
 
 .content {
-  max-width: 1180px;
   padding: 0.5rem var(--content-right) 4rem var(--content-left);
 }
 
@@ -279,6 +277,7 @@ textarea:focus-visible {
   align-items: flex-end;
   gap: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-top: 4px;
 }
 
@@ -434,13 +433,6 @@ a.tag:hover {
   font-family: var(--font-hand);
   font-size: 1.6rem;
   line-height: 1.6;
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 2rem;
 }
 
 .fiche {

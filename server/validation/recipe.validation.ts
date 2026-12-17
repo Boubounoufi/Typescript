@@ -39,7 +39,7 @@ export const MAX_TITLE_LENGTH = 120
 /** Nombre de recettes par page si la requête n'en précise pas. */
 export const DEFAULT_PAGE_SIZE = 20
 /** Nombre maximal de recettes par page. */
-export const MAX_PAGE_SIZE = 100
+export const MAX_PAGE_SIZE = 1000
 
 /**
  * Entier, converti depuis un texte si besoin (les query params arrivent en texte).

@@ -115,7 +115,7 @@ Toutes les routes répondent en JSON. Les routes `/api/recipes` exigent une sess
 | `PUT` | `/api/recipes/:id` | Modifier une recette (champs facultatifs, au moins un) | `200` `RecipeDto` |
 | `DELETE` | `/api/recipes/:id` | Supprimer une recette | `204` |
 
-Paramètres de `GET /api/recipes` (tous facultatifs) : `q` (titre), `ingredient`, `category` (`entree`, `plat`, `dessert`, `gouter`, `boisson`, `autre`), `tag`, `page` (défaut 1), `pageSize` (défaut 20, maximum 100).
+Paramètres de `GET /api/recipes` (tous facultatifs) : `q` (titre), `ingredient`, `category` (`entree`, `plat`, `dessert`, `gouter`, `boisson`, `autre`), `tag`, `page` (défaut 1), `pageSize` (défaut 20, maximum 1000).
 
 ### Exemples
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Liste des recettes : recherche, onglets de catégories et pagination.
- * La recherche se lance toute seule pendant la frappe. Les filtres vivent dans l'URL (`?q=…&category=…&page=2`) : le bouton « retour » et les liens partagés fonctionnent.
+ * Liste des recettes : recherche et onglets de catégories. Toutes les recettes sont affichées à la suite, sans pagination.
+ * La recherche se lance toute seule pendant la frappe. Les filtres vivent dans l'URL (`?q=…&category=…`) : le bouton « retour » et les liens partagés fonctionnent.
  */
 import type { Paginated } from '#shared/types/api'
 import {
@@ -12,8 +12,8 @@ import {
 } from '#shared/types/recipe'
 import { toRecipeCardModel } from '~/utils/recipe-card'
 
-/** Nombre de fiches par page. */
-const PAGE_SIZE = 6
+/** Nombre maximal de fiches demandées à l'API (toutes les recettes tiennent sur une seule page). */
+const LIST_SIZE = 1000
 
 /** Filtres de la liste, lus dans l'URL. */
 interface Filters {
@@ -21,7 +21,6 @@ interface Filters {
   ingredient: string | undefined
   category: RecipeCategory | undefined
   tag: string | undefined
-  page: number
 }
 
 const route = useRoute()
@@ -36,34 +35,31 @@ function firstText(value: unknown): string | undefined {
 /** Les filtres sont lus dans l'URL : le bouton « retour » et les liens partagés fonctionnent. */
 const filters = computed<Filters>(() => {
   const category = firstText(route.query.category)
-  const page = Number(firstText(route.query.page))
   return {
     q: firstText(route.query.q),
     ingredient: firstText(route.query.ingredient),
     category: isRecipeCategory(category) ? category : undefined,
     tag: firstText(route.query.tag),
-    page: Number.isInteger(page) && page >= 1 ? page : 1,
   }
 })
 
 /** Construit les paramètres d'URL à partir des filtres actuels, modifiés par `patch`. */
 function queryWith(patch: Partial<Filters>): Record<string, string> {
-  const merged: Partial<Filters> = { ...filters.value, page: 1, ...patch }
+  const merged: Partial<Filters> = { ...filters.value, ...patch }
   const query: Record<string, string> = {}
   for (const [key, value] of Object.entries(merged)) {
-    if (value === undefined || (key === 'page' && value === 1)) continue
+    if (value === undefined) continue
     query[key] = String(value)
   }
   return query
 }
 
 const { data, status, error } = await useFetch<Paginated<RecipeSummaryDto>>('/api/recipes', {
-  query: computed(() => ({ ...filters.value, pageSize: PAGE_SIZE })),
+  query: computed(() => ({ ...filters.value, pageSize: LIST_SIZE })),
 })
 
 const cards = computed(() => (data.value?.items ?? []).map(toRecipeCardModel))
 const total = computed(() => data.value?.total ?? 0)
-const pageCount = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 const hasFilters = computed(() => Boolean(filters.value.q || filters.value.ingredient || filters.value.tag || filters.value.category))
 const errorMessage = computed(() => {
   const body = error.value?.data
@@ -77,7 +73,7 @@ const ingredientText = ref(filters.value.ingredient ?? '')
 const SEARCH_DELAY_MS = 350
 
 /**
- * Écrit le nom et l'ingrédient saisis dans l'URL, en revenant à la page 1.
+ * Écrit le nom et l'ingrédient saisis dans l'URL, 
  * Ne fait rien si l'URL est déjà à jour. Utilise `replace` : chaque recherche ne doit pas
  * ajouter une entrée à l'historique (sinon le bouton « retour » repasserait lettre par lettre).
  */
@@ -175,24 +171,6 @@ useHead({ title: 'Mes recettes' })
             <RecipeCard :recipe="card" />
           </li>
         </ul>
-
-        <nav v-if="pageCount > 1" class="pagination" aria-label="Pages">
-          <NuxtLink
-            class="button"
-            :aria-disabled="filters.page <= 1"
-            :to="{ path: '/', query: queryWith({ page: filters.page - 1 }) }"
-          >
-            Page précédente
-          </NuxtLink>
-          <span>Page {{ filters.page }} sur {{ pageCount }}</span>
-          <NuxtLink
-            class="button"
-            :aria-disabled="filters.page >= pageCount"
-            :to="{ path: '/', query: queryWith({ page: filters.page + 1 }) }"
-          >
-            Page suivante
-          </NuxtLink>
-        </nav>
       </template>
 
       <div v-else-if="hasFilters" class="empty">
